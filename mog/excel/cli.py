@@ -19,7 +19,11 @@ def get(file: str, rng: str):
 def set_(file: str, rng: str):
     try:
         require_auth()
-        emit(set_range(file, rng))
+        payload = None
+        import sys, json
+        if not sys.stdin.isatty():
+            payload = json.load(sys.stdin)
+        emit(set_range(file, rng, payload))
     except MogError as e:
         emit_error(e)
         raise typer.Exit(code=1)

@@ -1,10 +1,34 @@
 from typing import Dict
 from pathlib import Path
 import json
+import time
 
-# Minimal auth state loader (MSAL integration will replace this)
+import msal
 
-AUTH_STATE_PATH = Path.home() / ".mog" / "auth_state.json"
+AUTH_DIR = Path.home() / ".mog"
+AUTH_STATE_PATH = AUTH_DIR / "auth_state.json"
+MSAL_CACHE_PATH = AUTH_DIR / "msal_cache.bin"
+
+# Public Microsoft Graph app (device code)
+CLIENT_ID = "04f0c124-f2bc-4f39-9e46-1c1b62c5c3a0"  # Microsoft Graph CLI client id
+SCOPES = [
+    "User.Read",
+    "Mail.ReadWrite",
+    "Files.ReadWrite",
+]
+
+
+def _load_cache():
+    cache = msal.SerializableTokenCache()
+    if MSAL_CACHE_PATH.exists():
+        cache.deserialize(MSAL_CACHE_PATH.read_text())
+    return cache
+
+
+def _save_cache(cache):
+    if cache.has_state_changed:
+        AUTH_DIR.mkdir(parents=True, exist_ok=True)
+        MSAL_CACHE_PATH.write_text(cache.serialize())
 
 
 def auth_status() -> Dict:
@@ -25,16 +49,39 @@ def auth_status() -> Dict:
     }
 
 
-# Temporary helper for development/testing
-def _dev_login(profile: str = "default", account: str = "dev@example.com") -> None:
-    AUTH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    AUTH_STATE_PATH.write_text(
-        json.dumps(
-            {
-                "authenticated": True,
-                "profile": profile,
-                "account": account,
-                "expires": "2099-01-01T00:00:00Z",
-            }
-        )
-    )
+def login(profile: str = "default") -> Dict:
+    cache = _load_cache()
+    app = msal.PublicClientApplication(CLIENT_ID, token_cache=cache)
+
+    flow = app.initiate_device_flow(scopes=SCOPES)
+    if "user_code" not in flow:
+        raise RuntimeError("Failed to initiate device flow")
+
+    print(flow["message"], flush=True)
+
+    result = app.acquire_token_by_device_flow(flow)
+    if "access_token" not in result:
+        raise RuntimeError(f"Login failed: {result}")
+
+    _save_cache(cache)
+
+    expires_at = time.time() + int(result.get("expires_in", 0))
+
+    state = {
+        "authenticated": True,
+        "profile": profile,
+        "account": result.get("id_token_claims", {}).get("preferred_username"),
+        "expires": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(expires_at)),
+    }
+
+    AUTH_DIR.mkdir(parents=True, exist_ok=True)
+    AUTH_STATE_PATH.write_text(json.dumps(state))
+    return state
+
+
+def logout() -> Dict:
+    if MSAL_CACHE_PATH.exists():
+        MSAL_CACHE_PATH.unlink()
+    if AUTH_STATE_PATH.exists():
+        AUTH_STATE_PATH.unlink()
+    return auth_status()
