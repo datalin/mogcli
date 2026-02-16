@@ -10,7 +10,7 @@ AUTH_STATE_PATH = AUTH_DIR / "auth_state.json"
 MSAL_CACHE_PATH = AUTH_DIR / "msal_cache.bin"
 
 # Public Microsoft Graph app (device code)
-CLIENT_ID = "04f0c124-f2bc-4f39-9e46-1c1b62c5c3a0"  # Microsoft Graph CLI client id
+CLIENT_ID = "be556a4d-cc2f-4488-9dbe-85f4f202abb4"  # Microsoft Graph CLI client id
 SCOPES = [
     "User.Read",
     "Mail.ReadWrite",

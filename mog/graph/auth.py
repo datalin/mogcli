@@ -5,7 +5,7 @@ Graph authentication provider using MSAL.
 import msal
 from pathlib import Path
 
-CLIENT_ID = "04f0c124-f2bc-4f39-9e46-1c1b62c5c3a0"
+CLIENT_ID = "be556a4d-cc2f-4488-9dbe-85f4f202abb4"
 SCOPES = [
     "User.Read",
     "Mail.ReadWrite",
