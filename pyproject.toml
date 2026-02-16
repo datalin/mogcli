@@ -1,0 +1,11 @@
+[project]
+name = "mog"
+version = "0.1.0"
+description = "Opinionated Microsoft 365 CLI for humans and AI agents"
+requires-python = ">=3.10"
+dependencies = [
+  "typer>=0.12",
+]
+
+[project.scripts]
+mog = "mog.cli:main"
