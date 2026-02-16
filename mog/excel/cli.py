@@ -21,8 +21,12 @@ def set_(file: str, rng: str):
         require_auth()
         payload = None
         import sys, json
+
         if not sys.stdin.isatty():
-            payload = json.load(sys.stdin)
+            raw = sys.stdin.read().strip()
+            if raw:
+                payload = json.loads(raw)
+
         emit(set_range(file, rng, payload))
     except MogError as e:
         emit_error(e)
