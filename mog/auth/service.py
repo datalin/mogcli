@@ -9,8 +9,16 @@ AUTH_DIR = Path.home() / ".mog"
 AUTH_STATE_PATH = AUTH_DIR / "auth_state.json"
 MSAL_CACHE_PATH = AUTH_DIR / "msal_cache.bin"
 
+import os
+
 # Public Microsoft Graph app (device code)
-CLIENT_ID = "be556a4d-cc2f-4488-9dbe-85f4f202abb4"  # Microsoft Graph CLI client id
+CLIENT_ID = os.getenv("MOG_CLIENT_ID")
+if not CLIENT_ID:
+    raise RuntimeError(
+        "MOG_CLIENT_ID not set. "
+        "Create an Azure App Registration and export MOG_CLIENT_ID."
+    )
+
 SCOPES = [
     "User.Read",
     "Mail.ReadWrite",

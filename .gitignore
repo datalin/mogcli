@@ -1,10 +1,20 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.venv/
+
+# Local Microsoft auth & state (CRITICAL)
+.mog/
+**/msal_cache.bin
+**/auth_state.json
+**/ids.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build & egg-info
 *.egg-info/
 dist/
 build/
-.env
-.pytest_cache/
-.coverage
-htmlcov/

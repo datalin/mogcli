@@ -5,7 +5,15 @@ Graph authentication provider using MSAL.
 import msal
 from pathlib import Path
 
-CLIENT_ID = "be556a4d-cc2f-4488-9dbe-85f4f202abb4"
+import os
+
+CLIENT_ID = os.getenv("MOG_CLIENT_ID")
+if not CLIENT_ID:
+    raise RuntimeError(
+        "MOG_CLIENT_ID not set. "
+        "Create an Azure App Registration and export MOG_CLIENT_ID."
+    )
+
 SCOPES = [
     "User.Read",
     "Mail.ReadWrite",
